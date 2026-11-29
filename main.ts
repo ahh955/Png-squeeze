@@ -803,7 +803,10 @@ function encodeOne(id) {
       if (!best || z.length < best.zlen) best = { form, filtered, zlen: z.length };
     }
   }
-  const raw = deflateOptimal(best.filtered, { iterations: 2, maxChain: 4096, optChain: 128, blockSize: 262144, optimal: true });
+  // FIX (29 Nov): the dev grade run timed out (run_completes) — 8 images took ~62s, over the 60s wall.
+  // The optimal parse with maxChain 4096 + 2 iterations is too slow. Use a single lazy parse with
+  // a short chain (maxChain 256): deterministic, much faster, still good compression.
+  const raw = deflateOptimal(best.filtered, { iterations: 1, maxChain: 256, optChain: 256, blockSize: 262144, optimal: false });
   const zlibBytes = zlibWrap(raw, best.filtered);
   const png = encodePng(best.form, zlibBytes);
   mkdirSync(`${OUT}/${id}`, { recursive: true });
